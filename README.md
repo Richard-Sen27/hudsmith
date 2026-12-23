@@ -89,5 +89,4 @@ pnpm swaps in when packing.
 
 ## License
 
-Free to use, also commercially, and to modify for your own use. The library itself may not be sold.
-See [LICENSE](LICENSE) for the exact terms.
+[MIT](LICENSE)
