@@ -17,7 +17,7 @@
     "url": "git+https://github.com/Richard-Sen27/hudsmith.git",
     "directory": "packages/react"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "files": [
     "dist"

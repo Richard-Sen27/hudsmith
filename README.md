@@ -89,4 +89,6 @@ pnpm swaps in when packing.
 
 ## License
 
-[MIT](LICENSE)
+[MIT with the Commons Clause](LICENSE): free to use, also in commercial products, and to modify and
+share. You may not sell hudsmith itself, or a product or service whose value comes substantially from
+it.
