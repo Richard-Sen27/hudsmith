@@ -1,0 +1,21 @@
+# OS
+.DS_Store
+
+# Claude Code (personal settings only)
+.claude/settings.local.json
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+pnpm-debug.log*
+
+# Stock images used as inspiration, not ours to publish
+references/

@@ -1,0 +1,445 @@
+/* ---- dial and parts ---- */
+
+.hud-dial {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  /* The empty corners of a turning layer reach out of the dial and would make the page scroll. The
+     margin leaves room for the glow. */
+  overflow: clip;
+  overflow-clip-margin: 1rem;
+  color: var(--hud-text);
+  font-family: var(--hud-font-mono);
+}
+
+:is(.hud-dial, .hud-dial__part, .hud-dial__segments, .hud-radar, .hud-radar__blip) {
+  &[data-tone="warning"] {
+    --hud-accent: var(--hud-warning);
+  }
+  &[data-tone="danger"] {
+    --hud-accent: var(--hud-danger);
+  }
+  &[data-tone="success"] {
+    --hud-accent: var(--hud-success);
+  }
+}
+
+.hud-dial text {
+  fill: currentColor;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.hud-dial__part {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: calc(var(--hud-stroke) * 0.45);
+}
+
+/* Structure is quiet unless a tone asks for attention. */
+:is(.hud-dial__ring, .hud-dial__ticks, .hud-dial__crosshair):not([data-tone]) {
+  stroke: color-mix(in srgb, var(--hud-accent) 50%, transparent);
+}
+
+.hud-dial__dots {
+  stroke-linecap: round;
+}
+
+.hud-dial__blade,
+.hud-dial__segment {
+  fill: var(--hud-accent);
+  stroke: none;
+}
+
+.hud-dial__blade[data-outline] {
+  fill: var(--hud-fill);
+  stroke: color-mix(in srgb, var(--hud-accent) 60%, transparent);
+}
+
+.hud-dial__segment[data-lit="false"] {
+  opacity: 0.18;
+}
+
+/* Sits on the part, inside the turning layer, so it is painted once and not in every frame. */
+.hud-dial__part[data-glow] {
+  filter: drop-shadow(
+    0 0 calc(var(--hud-glow) * 0.6) color-mix(in srgb, var(--hud-accent) 75%, transparent)
+  );
+}
+
+/* useTurning starts these and sets their speed. */
+.hud-dial__spin {
+  transform-origin: 0 0;
+  animation: hud-spin 60s linear infinite paused;
+}
+
+@keyframes hud-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---- reticle ---- */
+
+.hud-reticle__scale {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: calc(var(--hud-stroke) * 0.6);
+  opacity: 0.6;
+  transition: opacity var(--hud-duration-fast) linear;
+}
+
+.hud-reticle__search {
+  opacity: 0.35;
+  transition: opacity var(--hud-duration) linear;
+}
+
+.hud-reticle__brackets {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: calc(var(--hud-stroke-bold) * 0.7);
+  opacity: 0.5;
+  transform-origin: 0 0;
+  transform: scale(1.12);
+  transition:
+    transform var(--hud-duration) var(--hud-ease),
+    opacity var(--hud-duration-fast) linear;
+}
+
+.hud-reticle__pointer {
+  fill: var(--hud-accent);
+  opacity: 0;
+  transform: translateY(-30px);
+  transition:
+    transform var(--hud-duration) var(--hud-ease),
+    opacity var(--hud-duration-fast) linear;
+}
+
+.hud-reticle__core {
+  fill: transparent;
+  stroke: var(--hud-accent);
+  stroke-width: var(--hud-stroke);
+  transform-origin: 0 0;
+  transition:
+    transform var(--hud-duration) var(--hud-ease),
+    fill var(--hud-duration-fast) linear;
+}
+
+.hud-reticle__lock {
+  fill: var(--hud-fill);
+  stroke: var(--hud-accent);
+  stroke-width: calc(var(--hud-stroke) * 1.2);
+  opacity: 0;
+  transform-origin: 0 0;
+}
+
+.hud-reticle[data-state="tracking"] {
+  .hud-reticle__search,
+  .hud-reticle__brackets {
+    opacity: 1;
+  }
+  .hud-reticle__brackets {
+    transform: scale(0.98);
+  }
+}
+
+.hud-reticle[data-state="locked"] {
+  .hud-reticle__search {
+    opacity: 0.7;
+  }
+  .hud-reticle__scale {
+    opacity: 0;
+  }
+  .hud-reticle__brackets {
+    opacity: 1;
+    /* A quarter turn lands on the same shape, so only the move itself shows it. */
+    transform: scale(0.62) rotate(90deg);
+  }
+  .hud-reticle__pointer {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  .hud-reticle__core {
+    fill: var(--hud-accent);
+    transform: scale(1.3);
+    filter: drop-shadow(0 0 var(--hud-glow) var(--hud-accent));
+  }
+  .hud-reticle__lock {
+    opacity: 1;
+    animation: hud-reticle-lock var(--hud-duration) var(--hud-ease);
+  }
+}
+
+@keyframes hud-reticle-lock {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* ---- radar ---- */
+
+.hud-radar {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  /* For the corners of the turning sweep, as in .hud-dial. */
+  overflow: clip;
+  overflow-clip-margin: 1rem;
+  color: var(--hud-text);
+  font-family: var(--hud-font-mono);
+}
+
+.hud-radar__field {
+  fill: var(--hud-fill);
+}
+
+.hud-radar__bearing,
+.hud-radar__distance {
+  font-size: 5.5px;
+}
+
+.hud-dial .hud-radar__bearing {
+  fill: var(--hud-text-dim);
+}
+
+.hud-dial .hud-radar__distance {
+  fill: var(--hud-text-dim);
+  text-anchor: start;
+  dominant-baseline: auto;
+}
+
+.hud-radar__sweep {
+  position: absolute;
+  /* The outer range ring has a radius of 84 of 100 units. */
+  inset: 8%;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 65%,
+    color-mix(in srgb, var(--hud-accent) 8%, transparent) 80%,
+    color-mix(in srgb, var(--hud-accent) 50%, transparent) 99.6%,
+    var(--hud-accent) 99.7%
+  );
+  animation: hud-radar-sweep 60s linear infinite paused;
+  transition: opacity var(--hud-duration) linear;
+}
+
+@keyframes hud-radar-sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.hud-radar__blips {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-radar__blip {
+  position: absolute;
+  inset-block-start: 50%;
+  left: 50%;
+  transform: translate(calc(var(--hud-radar-x) * 50cqi), calc(var(--hud-radar-y) * 50cqi));
+  transition: transform var(--hud-duration) var(--hud-ease);
+}
+
+.hud-radar__mark {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  margin: -5px;
+  filter: drop-shadow(0 0 var(--hud-glow) var(--hud-accent));
+  /* A negative delay puts the start of the cycle on the moment the sweep passes. */
+  animation: hud-radar-blip 60s linear calc((var(--hud-radar-turn) - 1) * 60s) infinite paused;
+}
+
+.hud-radar__mark::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--hud-accent);
+  clip-path: circle();
+}
+
+/* Shape repeats what the colour says. */
+.hud-radar__blip[data-tone="warning"] .hud-radar__mark::before {
+  inset: 0;
+  clip-path: polygon(50% 5%, 100% 95%, 0 95%);
+}
+
+.hud-radar__blip[data-tone="danger"] .hud-radar__mark::before {
+  inset: -1px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.hud-radar__blip[data-tone="success"] .hud-radar__mark::before {
+  clip-path: none;
+}
+
+@keyframes hud-radar-blip {
+  0% {
+    opacity: 1;
+    transform: scale(1.7);
+  }
+  8% {
+    transform: scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.hud-radar__label {
+  position: absolute;
+  inset-block-start: 0;
+  left: 11px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  line-height: 1;
+  text-shadow:
+    0 0 3px var(--hud-bg),
+    0 0 3px var(--hud-bg);
+}
+
+.hud-radar__blip[data-side="left"] .hud-radar__label {
+  left: auto;
+  right: 11px;
+}
+
+.hud-radar__detail {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hud-radar[data-scanning="false"] {
+  .hud-radar__sweep {
+    opacity: 0;
+    animation: none;
+  }
+  .hud-radar__mark {
+    animation: none;
+  }
+}
+
+/* Too small to read; the text stays available to assistive technology. */
+@container (max-width: 15rem) {
+  .hud-radar__label,
+  .hud-radar__bearing,
+  .hud-radar__distance {
+    opacity: 0;
+  }
+}
+
+/* ---- reactor ---- */
+
+.hud-reactor {
+  --hud-reactor-level: min(1, 0.4 + 0.8 * var(--hud-reactor-activity));
+}
+
+.hud-reactor__stop {
+  stop-color: var(--hud-accent);
+}
+
+.hud-reactor__halo {
+  opacity: calc(0.12 + 0.75 * var(--hud-reactor-activity));
+  transition: opacity var(--hud-duration) linear;
+}
+
+.hud-reactor__lit {
+  opacity: var(--hud-reactor-level);
+  transition: opacity var(--hud-duration) linear;
+}
+
+.hud-reactor__pointer {
+  fill: var(--hud-accent);
+}
+
+.hud-reactor__core {
+  opacity: var(--hud-reactor-level);
+  transform-origin: 0 0;
+  transform: scale(calc(0.7 + 0.5 * var(--hud-reactor-activity)));
+  transition:
+    opacity var(--hud-duration) linear,
+    transform var(--hud-duration) var(--hud-ease);
+}
+
+.hud-reactor__heart {
+  fill: color-mix(in srgb, var(--hud-accent) 25%, white);
+  filter: drop-shadow(0 0 var(--hud-glow) var(--hud-accent));
+}
+
+/* ---- globe ---- */
+
+@property --hud-globe-turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.hud-globe {
+  animation: hud-globe-turn 60s linear infinite paused;
+}
+
+@keyframes hud-globe-turn {
+  to {
+    --hud-globe-turn: 360deg;
+  }
+}
+
+.hud-globe__outline,
+.hud-globe__line {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: calc(var(--hud-stroke) * 0.6);
+  vector-effect: non-scaling-stroke;
+}
+
+.hud-globe__outline {
+  fill: var(--hud-fill);
+  stroke-width: var(--hud-stroke);
+}
+
+/* The projection of a half circle at this longitude; lines on the far side are fainter. */
+.hud-globe__meridian {
+  --hud-globe-longitude: calc(var(--hud-globe-at) + var(--hud-globe-turn));
+  transform-origin: 0 0;
+  transform: matrix(
+    sin(var(--hud-globe-longitude)),
+    calc(cos(var(--hud-globe-longitude)) * var(--hud-globe-sin)),
+    0,
+    var(--hud-globe-cos),
+    0,
+    0
+  );
+  opacity: calc(0.55 + 0.3 * cos(var(--hud-globe-longitude)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-dial__spin,
+  .hud-globe,
+  .hud-reticle .hud-reticle__lock,
+  .hud-radar__sweep,
+  .hud-radar__mark {
+    animation: none;
+  }
+  .hud-radar__sweep {
+    display: none;
+  }
+}

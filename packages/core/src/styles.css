@@ -1,0 +1,48 @@
+/*
+ * Design tokens. Override any of them on any element to re-theme everything inside it.
+ * `:where()` has no specificity, so a consumer's rule wins in any stylesheet order.
+ */
+:where(:root) {
+  --hud-accent: #5ce1f0;
+  --hud-accent-2: #2fa8a4;
+  --hud-bg: #060f14;
+  --hud-text: #d5f4f8;
+  --hud-warning: #ffb547;
+  --hud-danger: #ff6f61;
+  --hud-success: #5fe3a1;
+
+  --hud-stroke: 1.5px;
+  --hud-stroke-bold: 4px;
+  --hud-glow: 6px;
+
+  --hud-duration-fast: 150ms;
+  --hud-duration: 400ms;
+  --hud-duration-slow: 1200ms;
+  --hud-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --hud-font: "Eurostile", "Bahnschrift", "DIN Alternate", system-ui, sans-serif;
+  --hud-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+}
+
+/*
+ * Derived colours. A var() is resolved on the element that declares it, so these are declared on
+ * every element: that is what makes them follow an accent or text colour overridden further down.
+ * The price is that setting --hud-line itself affects one element only. To set a derived colour for
+ * a whole subtree, set its -override variable there.
+ */
+:where(*) {
+  --hud-line: var(--hud-line-override, color-mix(in srgb, var(--hud-accent) 32%, transparent));
+  --hud-fill: var(--hud-fill-override, color-mix(in srgb, var(--hud-accent) 8%, transparent));
+  --hud-text-dim: var(
+    --hud-text-dim-override,
+    color-mix(in srgb, var(--hud-text) 60%, transparent)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root) {
+    --hud-duration-fast: 0ms;
+    --hud-duration: 0ms;
+    --hud-duration-slow: 0ms;
+  }
+}

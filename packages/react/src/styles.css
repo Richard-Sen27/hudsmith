@@ -1,0 +1,6 @@
+/* A relative path, because Vite does not apply the @hudsmith/source condition to CSS imports. */
+@import "../../core/src/styles.css";
+@import "./frames/styles.css";
+@import "./gauges/styles.css";
+@import "./reticles/styles.css";
+@import "./controls/styles.css";

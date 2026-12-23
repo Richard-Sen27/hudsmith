@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  // Bundles core's built types; with the source condition they would come out empty.
+  "compilerOptions": { "customConditions": [] }
+}

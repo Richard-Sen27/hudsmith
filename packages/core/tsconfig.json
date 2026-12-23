@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM: core must also run during server rendering.
+    "lib": ["ES2022"]
+  },
+  "include": ["src", "tsdown.config.ts"]
+}

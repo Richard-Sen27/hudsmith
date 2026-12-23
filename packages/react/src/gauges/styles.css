@@ -1,0 +1,695 @@
+:is(
+  .hud-segment-bar,
+  .hud-capsule-bar,
+  .hud-ring-gauge,
+  .hud-equalizer,
+  .hud-waveform,
+  .hud-readout
+) {
+  --_head: color-mix(in srgb, var(--hud-accent) 55%, white);
+  box-sizing: border-box;
+  color: var(--hud-text);
+  font-family: var(--hud-font);
+  font-variant-numeric: tabular-nums;
+
+  &[data-tone="warning"] {
+    --hud-accent: var(--hud-warning);
+  }
+
+  &[data-tone="danger"] {
+    --hud-accent: var(--hud-danger);
+  }
+
+  &[data-tone="success"] {
+    --hud-accent: var(--hud-success);
+  }
+}
+
+:is(
+  .hud-segment-bar__label,
+  .hud-capsule-bar__label,
+  .hud-ring-gauge__label,
+  .hud-equalizer__label,
+  .hud-waveform__label,
+  .hud-readout__label
+) {
+  color: var(--hud-text-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* ---- SegmentBar ---- */
+
+.hud-segment-bar {
+  --_gap: 3px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.375rem 1rem;
+}
+
+.hud-segment-bar__value {
+  color: var(--hud-accent);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* Thin rails with short heavy pieces at opposite corners. */
+.hud-segment-bar__track {
+  --_rail: linear-gradient(var(--hud-line), var(--hud-line));
+  --_heavy: linear-gradient(var(--hud-accent), var(--hud-accent));
+  position: relative;
+  grid-column: 1 / -1;
+  display: block;
+  block-size: 1.75rem;
+  padding: 7px 8px;
+  box-sizing: border-box;
+  margin-block-end: 9px;
+  /* The marker is as long as the track and slides out of it, which would make the page scroll. */
+  overflow-x: clip;
+  background:
+    var(--_heavy) 0 0 / 2.25rem 3px,
+    var(--_heavy) 100% 100% / 2.25rem 3px,
+    var(--_rail) 0 0 / 100% 1px,
+    var(--_rail) 0 100% / 100% 1px,
+    var(--_rail) 0 0 / 1px 100%,
+    var(--_rail) 100% 0 / 1px 100%;
+  background-repeat: no-repeat;
+}
+
+.hud-segment-bar__glow {
+  display: block;
+  block-size: 100%;
+  filter: drop-shadow(
+    0 0 calc(var(--hud-glow) * var(--_ratio)) color-mix(in srgb, var(--hud-accent) 65%, transparent)
+  );
+  transition: filter var(--hud-duration) var(--hud-ease);
+}
+
+.hud-segment-bar__cells {
+  --_step: calc((100% + var(--_gap)) / var(--_count));
+  display: block;
+  block-size: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--hud-accent) 18%, transparent);
+  transform: skewX(-18deg);
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(var(--_step) - var(--_gap)),
+    transparent 0 var(--_step)
+  );
+}
+
+/* It slides under the cells instead of growing, so the bright end stays at the value. */
+.hud-segment-bar__fill {
+  display: block;
+  block-size: 100%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--hud-accent) 55%, transparent),
+    var(--hud-accent) calc(100% - 3rem),
+    var(--_head)
+  );
+  transform: translateX(
+    calc(var(--_lit) * (100% + var(--_gap)) / var(--_count) - 100% - var(--_gap) / 2)
+  );
+  transition: transform var(--hud-duration) var(--hud-ease);
+}
+
+.hud-segment-bar__marker {
+  position: absolute;
+  inset: 100% 8px auto;
+  block-size: 6px;
+  transform: translateX(calc(var(--_ratio) * 100%));
+  transition: transform var(--hud-duration) var(--hud-ease);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 3px auto auto -5px;
+    inline-size: 10px;
+    block-size: 6px;
+    background: var(--hud-accent);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+}
+
+.hud-segment-bar[data-orientation="vertical"] {
+  display: inline-grid;
+  grid-template-columns: auto;
+  justify-items: center;
+
+  .hud-segment-bar__value {
+    order: -1;
+  }
+
+  .hud-segment-bar__track {
+    order: -1;
+    grid-column: auto;
+    inline-size: 2.25rem;
+    block-size: 11rem;
+    margin: 0 10px;
+    overflow: visible clip;
+    background-size:
+      3px 2.25rem,
+      3px 2.25rem,
+      100% 1px,
+      100% 1px,
+      1px 100%,
+      1px 100%;
+  }
+
+  .hud-segment-bar__cells {
+    transform: none;
+    mask-image: repeating-linear-gradient(
+      0deg,
+      #000 0 calc(var(--_step) - var(--_gap)),
+      transparent 0 var(--_step)
+    );
+  }
+
+  .hud-segment-bar__fill {
+    background-image: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--hud-accent) 55%, transparent),
+      var(--hud-accent) calc(100% - 3rem),
+      var(--_head)
+    );
+    transform: translateY(
+      calc(100% + var(--_gap) / 2 - var(--_lit) * (100% + var(--_gap)) / var(--_count))
+    );
+  }
+
+  .hud-segment-bar__marker {
+    inset: 7px auto 7px 100%;
+    inline-size: 6px;
+    block-size: auto;
+    transform: translateY(calc((1 - var(--_ratio)) * 100%));
+
+    &::before {
+      inset: -5px auto auto 3px;
+      inline-size: 6px;
+      block-size: 10px;
+      clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    }
+  }
+}
+
+.hud-segment-bar:not([data-state="value"]) .hud-segment-bar__marker {
+  visibility: hidden;
+}
+
+.hud-segment-bar[data-state="indeterminate"] .hud-segment-bar__fill {
+  inline-size: 45%;
+  background: linear-gradient(90deg, transparent, var(--hud-accent) 80%, var(--_head));
+  animation: hud-segment-bar-travel calc(var(--hud-duration-slow) * 1.4) linear infinite;
+}
+
+.hud-segment-bar[data-state="indeterminate"][data-orientation="vertical"] .hud-segment-bar__fill {
+  inline-size: auto;
+  block-size: 45%;
+  background: linear-gradient(0deg, transparent, var(--hud-accent) 80%, var(--_head));
+  animation-name: hud-segment-bar-climb;
+}
+
+@keyframes hud-segment-bar-travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(223%);
+  }
+}
+
+@keyframes hud-segment-bar-climb {
+  from {
+    transform: translateY(223%);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* ---- CapsuleBar ---- */
+
+.hud-capsule-bar {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.hud-capsule-bar__drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: 5rem;
+  overflow: visible;
+}
+
+.hud-capsule-bar__line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hud-accent) 80%, transparent);
+  stroke-width: var(--hud-stroke);
+
+  &[data-faint] {
+    stroke: color-mix(in srgb, var(--hud-accent) 40%, transparent);
+    stroke-width: 1px;
+  }
+
+  &[data-bold] {
+    stroke: var(--hud-accent);
+    stroke-width: 3px;
+  }
+}
+
+.hud-capsule-bar__bold {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: 3px;
+
+  &[data-heavy] {
+    stroke-width: 5px;
+  }
+}
+
+.hud-capsule-bar__plate {
+  fill: var(--hud-accent);
+}
+
+.hud-capsule-bar__ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hud-accent) 25%, transparent);
+
+  &[data-lit] {
+    stroke: var(--hud-accent);
+    stroke-dasharray: 360 720;
+    stroke-dashoffset: calc(360 * (1 - var(--_ratio)));
+    transition: stroke-dashoffset var(--hud-duration) var(--hud-ease);
+  }
+}
+
+.hud-capsule-bar__core {
+  fill: var(--hud-accent);
+  opacity: calc(0.15 + 0.85 * var(--_ratio));
+  transition: opacity var(--hud-duration) var(--hud-ease);
+}
+
+.hud-capsule-bar__slot {
+  fill: color-mix(in srgb, var(--hud-accent) 14%, transparent);
+  stroke: color-mix(in srgb, var(--hud-accent) 38%, transparent);
+  stroke-width: 1px;
+}
+
+.hud-capsule-bar__stop {
+  stop-color: var(--hud-accent);
+
+  &[data-head] {
+    stop-color: var(--_head);
+  }
+}
+
+.hud-capsule-bar__glow {
+  filter: drop-shadow(
+    0 0 calc(var(--hud-glow) * var(--_ratio)) color-mix(in srgb, var(--hud-accent) 65%, transparent)
+  );
+  transition: filter var(--hud-duration) var(--hud-ease);
+}
+
+.hud-capsule-bar__fill {
+  transform: translateX(calc((var(--_shown) - 1) * 100%));
+  transform-box: fill-box;
+  transition: transform var(--hud-duration) var(--hud-ease);
+}
+
+.hud-capsule-bar__value,
+.hud-ring-gauge__value {
+  fill: var(--hud-text);
+  font-family: var(--hud-font);
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.hud-capsule-bar[data-state="indeterminate"] {
+  .hud-capsule-bar__fill {
+    animation: hud-capsule-bar-travel calc(var(--hud-duration-slow) * 1.4) linear infinite;
+  }
+
+  .hud-capsule-bar__ring[data-lit] {
+    stroke-dasharray: 90 270;
+    animation: hud-capsule-bar-orbit calc(var(--hud-duration-slow) * 1.4) linear infinite;
+  }
+}
+
+@keyframes hud-capsule-bar-travel {
+  from {
+    transform: translateX(-100%);
+  }
+  /* The scan gradient is transparent up to 55%, so by now its tail has left too. */
+  to {
+    transform: translateX(45%);
+  }
+}
+
+@keyframes hud-capsule-bar-orbit {
+  from {
+    stroke-dashoffset: 360;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- RingGauge ---- */
+
+.hud-ring-gauge {
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.375rem;
+  inline-size: 12rem;
+  max-inline-size: 100%;
+  text-align: center;
+}
+
+.hud-ring-gauge__dial {
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.hud-ring-gauge__track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hud-accent) 18%, transparent);
+  stroke-width: 9px;
+}
+
+.hud-ring-gauge__arc,
+.hud-ring-gauge__reveal {
+  fill: none;
+  stroke-dasharray: var(--_sweep) 720;
+  stroke-dashoffset: calc(var(--_sweep) * (1 - var(--_ratio)));
+  transition:
+    stroke-dashoffset var(--hud-duration-slow) var(--hud-ease),
+    filter var(--hud-duration-slow) var(--hud-ease);
+}
+
+.hud-ring-gauge__arc {
+  stroke: var(--hud-accent);
+  stroke-width: 9px;
+  filter: drop-shadow(
+    0 0 calc(var(--hud-glow) * var(--_ratio)) color-mix(in srgb, var(--hud-accent) 60%, transparent)
+  );
+}
+
+/* Wide enough to uncover the ticks, which lie inside the arc. */
+.hud-ring-gauge__reveal {
+  stroke: white;
+  stroke-width: 60px;
+}
+
+.hud-ring-gauge__ticks {
+  fill: color-mix(in srgb, var(--hud-accent) 35%, transparent);
+
+  &[data-lit] {
+    fill: var(--_head);
+  }
+}
+
+.hud-ring-gauge__hairline {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hud-accent) 45%, transparent);
+  stroke-width: 1px;
+}
+
+.hud-ring-gauge__accents {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: 3px;
+}
+
+.hud-ring-gauge__carriage {
+  transform: rotate(calc(var(--_start) + var(--_ratio) * var(--_sweep) * 1deg));
+  transform-box: view-box;
+  transform-origin: center;
+  transition: transform var(--hud-duration-slow) var(--hud-ease);
+}
+
+.hud-ring-gauge__brackets {
+  fill: var(--hud-fill);
+  stroke: color-mix(in srgb, var(--hud-accent) 65%, transparent);
+  stroke-width: 1px;
+}
+
+.hud-ring-gauge__pointer {
+  fill: var(--_head);
+}
+
+.hud-ring-gauge:not([data-state="value"]) .hud-ring-gauge__pointer {
+  visibility: hidden;
+}
+
+.hud-ring-gauge[data-state="indeterminate"] {
+  .hud-ring-gauge__arc,
+  .hud-ring-gauge__reveal {
+    stroke-dasharray: calc(var(--_sweep) * 0.25) 720;
+    stroke-dashoffset: 0;
+    transform-box: view-box;
+    transform-origin: center;
+    animation: hud-ring-gauge-orbit calc(var(--hud-duration-slow) * 1.5) linear infinite;
+  }
+
+  .hud-ring-gauge__carriage {
+    animation: hud-ring-gauge-orbit calc(var(--hud-duration-slow) * 6) linear infinite reverse;
+  }
+}
+
+@keyframes hud-ring-gauge-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Equalizer ---- */
+
+.hud-equalizer {
+  --_gap: 2px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.5rem;
+  block-size: 10rem;
+}
+
+/* Side brackets and a heavy base line. */
+.hud-equalizer__bars {
+  --_edge: linear-gradient(var(--hud-line), var(--hud-line));
+  display: flex;
+  gap: clamp(1px, 0.75%, 6px);
+  min-block-size: 0;
+  padding: 6px 10px;
+  background:
+    var(--_edge) 0 0 / 1px 100%,
+    var(--_edge) 100% 0 / 1px 100%,
+    var(--_edge) 0 0 / 8px 1px,
+    var(--_edge) 100% 0 / 8px 1px,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) 0 100% / 8px 3px,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) 100% 100% / 8px 3px,
+    var(--_edge) 0 100% / 100% 1px;
+  background-repeat: no-repeat;
+}
+
+.hud-equalizer__bar {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.hud-equalizer__cells {
+  --_step: calc((100% + var(--_gap)) / var(--_count));
+  flex: 1;
+  display: block;
+  min-block-size: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--hud-accent) 10%, transparent);
+  mask-image: repeating-linear-gradient(
+    0deg,
+    #000 0 calc(var(--_step) - var(--_gap)),
+    transparent 0 var(--_step)
+  );
+}
+
+/* The top lit cell is the brightest: it marks the value. */
+.hud-equalizer__fill {
+  display: block;
+  block-size: 100%;
+  background: linear-gradient(
+    var(--_head) calc(100% / var(--_count)),
+    var(--hud-accent) 0,
+    color-mix(in srgb, var(--hud-accent) 45%, transparent)
+  );
+  transform: translateY(
+    calc(100% + var(--_gap) / 2 - var(--_lit) * (100% + var(--_gap)) / var(--_count))
+  );
+  transition: transform var(--hud-duration-fast) linear;
+}
+
+.hud-equalizer__name {
+  overflow: hidden;
+  color: var(--hud-text-dim);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Waveform ---- */
+
+.hud-waveform {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.5rem;
+  block-size: 10rem;
+}
+
+.hud-waveform__plot {
+  --_edge: linear-gradient(var(--hud-accent), var(--hud-accent));
+  --_grid: color-mix(in srgb, var(--hud-accent) 14%, transparent);
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  background:
+    var(--_edge) 0 0 / 14px 2px,
+    var(--_edge) 0 0 / 2px 14px,
+    var(--_edge) 100% 0 / 14px 2px,
+    var(--_edge) 100% 0 / 2px 14px,
+    var(--_edge) 0 100% / 14px 2px,
+    var(--_edge) 0 100% / 2px 14px,
+    var(--_edge) 100% 100% / 14px 2px,
+    var(--_edge) 100% 100% / 2px 14px,
+    linear-gradient(var(--hud-line), var(--hud-line)) 0 50% / 100% 1px,
+    repeating-linear-gradient(90deg, var(--_grid) 0 1px, transparent 0 10%),
+    var(--hud-fill);
+  background-repeat: no-repeat;
+}
+
+.hud-waveform__canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--hud-accent);
+  /* Not an effect: Waveform.tsx listens for its end to redraw after a theme change. */
+  transition: color 1ms;
+}
+
+/* ---- Readout ---- */
+
+.hud-readout {
+  display: inline-grid;
+  gap: 0.2em;
+  margin: 0;
+  padding-inline-start: 0.75em;
+  border-inline-start: 3px solid var(--hud-accent);
+}
+
+.hud-readout__value {
+  position: relative;
+  margin: 0;
+  padding-block-end: 0.15em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hud-readout__digits {
+  color: var(--hud-accent);
+  font-size: 2em;
+}
+
+.hud-readout__unit {
+  color: var(--hud-text-dim);
+  font-size: 0.875em;
+}
+
+.hud-readout__flash {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 1px;
+  background: var(--hud-line);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px 0 0;
+    background: var(--_head);
+    opacity: 0;
+    transform-origin: 0 0;
+    animation: hud-readout-flash var(--hud-duration-slow) var(--hud-ease);
+  }
+}
+
+@keyframes hud-readout-flash {
+  from {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---- Appearing ---- */
+
+@starting-style {
+  .hud-segment-bar[data-orientation="horizontal"] .hud-segment-bar__fill,
+  .hud-capsule-bar__fill {
+    transform: translateX(-100%);
+  }
+
+  .hud-segment-bar[data-orientation="vertical"] .hud-segment-bar__fill,
+  .hud-equalizer__fill {
+    transform: translateY(100%);
+  }
+
+  .hud-ring-gauge__arc,
+  .hud-ring-gauge__reveal {
+    stroke-dashoffset: var(--_sweep);
+  }
+
+  .hud-ring-gauge__carriage {
+    transform: rotate(var(--_start));
+  }
+
+  .hud-capsule-bar__ring[data-lit] {
+    stroke-dashoffset: 360;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.hud-segment-bar, .hud-capsule-bar, .hud-ring-gauge, .hud-equalizer, .hud-readout),
+  :is(.hud-segment-bar, .hud-capsule-bar, .hud-ring-gauge, .hud-equalizer, .hud-readout) *,
+  .hud-readout__flash::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* A still, evenly half-lit bar, which cannot be mistaken for a value. */
+  .hud-segment-bar[data-state="indeterminate"][data-orientation] .hud-segment-bar__fill {
+    inline-size: auto;
+    block-size: 100%;
+    background: var(--hud-accent);
+    opacity: 0.4;
+    transform: none;
+  }
+
+  .hud-capsule-bar[data-state="indeterminate"] .hud-capsule-bar__fill {
+    fill: var(--hud-accent);
+    opacity: 0.4;
+    transform: none;
+  }
+}

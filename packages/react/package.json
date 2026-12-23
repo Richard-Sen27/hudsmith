@@ -1,0 +1,78 @@
+{
+  "name": "hudsmith",
+  "version": "0.1.0",
+  "description": "React components for sci-fi HUD interfaces",
+  "keywords": [
+    "react",
+    "components",
+    "ui",
+    "hud",
+    "sci-fi",
+    "futuristic"
+  ],
+  "homepage": "https://github.com/Richard-Sen27/hudsmith#readme",
+  "bugs": "https://github.com/Richard-Sen27/hudsmith/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Richard-Sen27/hudsmith.git",
+    "directory": "packages/react"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "@hudsmith/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": {
+      "@hudsmith/source": "./src/styles.css",
+      "default": "./dist/styles.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./styles.css": "./dist/styles.css",
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@types/react": ">=19",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@hudsmith/core": "workspace:*",
+    "@testing-library/dom": "~10.4.2",
+    "@testing-library/react": "~16.3.3",
+    "@testing-library/user-event": "~14.6.15",
+    "@tsdown/css": "~0.23.11",
+    "@types/react": "~19.3.4",
+    "@types/react-dom": "~19.3.0",
+    "happy-dom": "~21.0.4",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
+    "tsdown": "~0.23.11"
+  }
+}

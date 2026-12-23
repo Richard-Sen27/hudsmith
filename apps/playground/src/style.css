@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  font-family: var(--hud-font);
+}
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
+}
+
+nav a {
+  color: var(--hud-text-dim);
+}
+
+nav a[aria-current] {
+  color: var(--hud-accent);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 2rem 4rem;
+}
+
+section > h2 {
+  color: var(--hud-text-dim);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+[role="alert"] {
+  color: var(--hud-danger);
+}

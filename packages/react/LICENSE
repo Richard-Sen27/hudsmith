@@ -1,0 +1,33 @@
+Hudsmith License
+
+Copyright (c) 2026 Richard Senger
+
+"Software" means the hudsmith source code, its compiled files and its documentation.
+
+Permission is granted, free of charge, to any person or organisation obtaining a copy of the
+Software, under the following terms.
+
+You may:
+
+1. Use the Software for any purpose, including commercially.
+2. Include the Software in your own applications, websites and other products, and distribute or
+   sell those products, as long as the Software is only a part of them and not the main thing
+   offered.
+3. Modify the Software for your own use, including for use in those products.
+
+You may not:
+
+1. Sell, rent or sublicense the Software itself, whether modified or not, on its own or as part of
+   a component library, template, theme or similar collection whose value comes substantially from
+   the Software.
+2. Distribute modified versions of the Software on their own. Proposing changes to the original
+   project, including through a public fork made for that purpose, is allowed.
+
+Every copy of the Software's source code must include this notice. Any use against these terms ends
+the permissions granted here.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

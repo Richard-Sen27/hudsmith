@@ -1,0 +1,1250 @@
+:where(
+  .hud-button,
+  .hud-field,
+  .hud-choice,
+  .hud-tabs,
+  .hud-dialog,
+  .hud-tooltip__bubble,
+  .hud-badge,
+  .hud-alert
+) {
+  /* Strong enough to mark the edge of a control, unlike the decorative --hud-line. */
+  --_line: color-mix(in srgb, var(--hud-accent) 62%, transparent);
+  box-sizing: border-box;
+  color: var(--hud-text);
+  font-family: var(--hud-font);
+  line-height: 1.4;
+
+  &[data-tone="warning"] {
+    --hud-accent: var(--hud-warning);
+  }
+
+  &[data-tone="danger"] {
+    --hud-accent: var(--hud-danger);
+  }
+
+  &[data-tone="success"] {
+    --hud-accent: var(--hud-success);
+  }
+}
+
+/* plate */
+
+.hud-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Until it is measured, for example in server-rendered HTML, a plain box stands in. */
+.hud-plate:empty {
+  box-sizing: border-box;
+  border: 1px solid var(--_line);
+  background: var(--hud-fill);
+}
+
+.hud-plate__body {
+  fill: var(--_fill, var(--hud-fill));
+  stroke: var(--_line);
+  stroke-width: var(--hud-stroke);
+  transition:
+    fill var(--hud-duration-fast) linear,
+    stroke var(--hud-duration-fast) linear;
+}
+
+.hud-plate__inner {
+  fill: none;
+  stroke: var(--hud-line);
+  stroke-width: 1;
+  transition: fill var(--hud-duration-fast) linear;
+}
+
+.hud-plate__corner {
+  fill: var(--hud-accent);
+}
+
+.hud-plate__edge {
+  fill: var(--hud-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--hud-duration) var(--hud-ease),
+    opacity var(--hud-duration-fast) linear;
+}
+
+.hud-plate__edge:is([data-side="top"], [data-side="bottom"]) {
+  transform: scaleX(var(--_reach, 1));
+}
+
+.hud-plate__edge:is([data-side="left"], [data-side="right"]) {
+  transform: scaleY(var(--_reach, 1));
+}
+
+.hud-plate__focus {
+  fill: none;
+  stroke: var(--hud-text);
+  stroke-width: 2;
+  opacity: 0;
+}
+
+:focus-visible > .hud-plate > .hud-plate__focus,
+:focus-visible ~ .hud-plate > .hud-plate__focus {
+  opacity: 1;
+}
+
+:focus-visible > .hud-plate:empty,
+:focus-visible ~ .hud-plate:empty {
+  outline: 2px solid var(--hud-text);
+  outline-offset: 3px;
+}
+
+/* button */
+
+.hud-button {
+  --_height: 2.5rem;
+  --_fill: color-mix(in srgb, var(--hud-accent) 14%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--_height);
+  margin: 0;
+  padding: 0.375rem 1.375rem;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-button[data-size="sm"] {
+  --_height: 2rem;
+  padding-inline: 1rem;
+  font-size: 0.75rem;
+}
+
+.hud-button[data-size="lg"] {
+  --_height: 3rem;
+  padding-inline: 1.875rem;
+  font-size: 0.9375rem;
+}
+
+.hud-button__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  transition: transform var(--hud-duration-fast) var(--hud-ease);
+}
+
+.hud-button[data-variant="solid"] {
+  --_fill: transparent;
+  color: var(--hud-bg);
+
+  & .hud-plate__inner {
+    fill: var(--hud-accent);
+    stroke: none;
+  }
+}
+
+.hud-button[data-variant="ghost"] {
+  --_fill: transparent;
+  color: var(--hud-accent);
+
+  & .hud-plate__body {
+    stroke: transparent;
+  }
+
+  & .hud-plate__edge {
+    opacity: 0;
+  }
+}
+
+.hud-button:not(:disabled, [aria-disabled="true"]) {
+  @media (hover: hover) {
+    &:hover {
+      --_reach: 1.5;
+      --_line: var(--hud-accent);
+      --_fill: color-mix(in srgb, var(--hud-accent) 30%, transparent);
+    }
+
+    &:hover .hud-plate__edge {
+      opacity: 1;
+      filter: drop-shadow(0 0 var(--hud-glow) var(--hud-accent));
+    }
+
+    &[data-variant="solid"]:hover .hud-plate__inner {
+      fill: color-mix(in srgb, var(--hud-accent) 78%, white);
+    }
+  }
+
+  /* Pressing pulls the accents together and pushes the label in. */
+  &:active {
+    --_reach: 0.5;
+    --_fill: color-mix(in srgb, var(--hud-accent) 46%, transparent);
+  }
+
+  &:active .hud-button__content {
+    transform: scale(0.96);
+  }
+
+  &[data-variant="solid"]:active .hud-plate__inner {
+    fill: color-mix(in srgb, var(--hud-accent) 80%, black);
+  }
+}
+
+.hud-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+
+  & .hud-plate__body {
+    stroke-dasharray: 4 3;
+  }
+
+  & .hud-plate__edge {
+    opacity: 0;
+  }
+}
+
+.hud-button[data-loading] {
+  cursor: progress;
+
+  & .hud-plate__edge {
+    opacity: 0;
+  }
+}
+
+.hud-button__activity {
+  position: absolute;
+  inset: auto 14px 6px;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hud-button__activity > span {
+  position: absolute;
+  inset: 0 0 0 -12px;
+  background: repeating-linear-gradient(115deg, currentColor 0 5px, transparent 5px 10.88px);
+}
+
+@keyframes hud-button-activity {
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-button__activity > span {
+    animation: hud-button-activity 500ms linear infinite;
+  }
+}
+
+.hud-icon-button {
+  width: var(--_height);
+  font-size: 1rem;
+
+  &.hud-button {
+    padding: 0;
+  }
+
+  & svg:not(.hud-plate) {
+    width: 1.125em;
+    height: 1.125em;
+  }
+
+  & .hud-button__activity {
+    inset-inline: 9px;
+  }
+}
+
+.hud-close-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* fields */
+
+.hud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hud-field[data-invalid] {
+  --hud-accent: var(--hud-danger);
+}
+
+.hud-field__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hud-field__label {
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hud-field__label::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-end: 0.625em;
+  background: var(--hud-accent);
+  vertical-align: 0.1em;
+}
+
+.hud-field__required {
+  margin-inline-start: 0.25em;
+  color: var(--hud-accent);
+}
+
+.hud-field__hint,
+.hud-choice__hint {
+  color: var(--hud-text-dim);
+  font-size: 0.8125rem;
+}
+
+.hud-field__error {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  color: var(--hud-danger);
+  font-size: 0.8125rem;
+
+  & svg {
+    flex: none;
+    width: 0.875em;
+    height: 0.875em;
+    fill: currentColor;
+    transform: translateY(0.1em);
+  }
+}
+
+.hud-field__box {
+  /* The accent on the left grows to full height with focus. */
+  --_reach: 0.45;
+  --_fill: color-mix(in srgb, var(--hud-accent) 7%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+}
+
+.hud-field__box:hover:not(:has(:disabled)) {
+  --_line: var(--hud-accent);
+}
+
+.hud-field__box:focus-within {
+  --_reach: 1.1;
+  --_line: var(--hud-accent);
+  --_fill: color-mix(in srgb, var(--hud-accent) 12%, transparent);
+}
+
+.hud-field__box:has(:user-invalid) {
+  --hud-accent: var(--hud-danger);
+  --_line: var(--hud-danger);
+}
+
+.hud-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+  background: none;
+  color: var(--hud-text);
+  color-scheme: dark;
+  accent-color: var(--hud-accent);
+  caret-color: var(--hud-accent);
+  font: inherit;
+  /* iOS zooms into smaller inputs. */
+  font-size: 1rem;
+
+  &::placeholder {
+    color: var(--hud-text-dim);
+    opacity: 1;
+  }
+
+  &::selection {
+    background: var(--hud-accent);
+    color: var(--hud-bg);
+  }
+
+  /* Keeps the browser's own autofill colour from painting over the chamfers. */
+  &:autofill {
+    -webkit-text-fill-color: var(--hud-text);
+    transition: background-color 0s 1e6s;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+textarea.hud-field__input {
+  display: block;
+  resize: vertical;
+}
+
+.hud-field:has(> div > :is(.hud-field__input, .hud-slider__input):disabled) {
+  opacity: 0.45;
+
+  & .hud-plate__body {
+    stroke-dasharray: 4 3;
+  }
+}
+
+.hud-select .hud-field__input {
+  padding-inline-end: 3rem;
+  text-overflow: ellipsis;
+}
+
+.hud-select .hud-field__input:enabled {
+  cursor: pointer;
+}
+
+.hud-select option,
+.hud-select optgroup {
+  background: var(--hud-bg);
+  color: var(--hud-text);
+}
+
+.hud-select__arrow {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 1rem;
+  width: 1rem;
+  height: 1rem;
+  margin-block: auto;
+  pointer-events: none;
+  fill: var(--hud-accent);
+  stroke: var(--hud-accent);
+  stroke-width: 1.5;
+}
+
+/* checkbox, radio and switch */
+
+.hud-choice {
+  min-width: 0;
+}
+
+.hud-choice__row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.375rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-choice__row:has(:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hud-choice__control {
+  position: relative;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.hud-choice__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  outline: none;
+  appearance: none;
+  cursor: inherit;
+}
+
+.hud-choice__label {
+  padding-top: 0.0625rem;
+}
+
+.hud-choice__hint {
+  margin-top: -0.125rem;
+  padding-bottom: 0.375rem;
+  padding-inline-start: 2.25rem;
+}
+
+.hud-choice__mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--hud-accent);
+}
+
+.hud-choice__outline {
+  fill: color-mix(in srgb, var(--hud-accent) 7%, transparent);
+  stroke: var(--_line);
+  stroke-width: var(--hud-stroke);
+  transition:
+    fill var(--hud-duration-fast) linear,
+    stroke var(--hud-duration-fast) linear;
+}
+
+.hud-choice__fill {
+  fill: var(--hud-accent);
+  stroke: none;
+  transform: scale(0);
+  transform-origin: center;
+  transition: transform var(--hud-duration-fast) var(--hud-ease);
+}
+
+.hud-choice__focus {
+  stroke: var(--hud-text);
+  stroke-width: 2;
+  opacity: 0;
+}
+
+.hud-choice__input:focus-visible + .hud-choice__mark .hud-choice__focus {
+  opacity: 1;
+}
+
+.hud-choice__input:is(:checked, :indeterminate) + .hud-choice__mark .hud-choice__outline {
+  stroke: var(--hud-accent);
+}
+
+.hud-choice__input:user-invalid + .hud-choice__mark {
+  --hud-accent: var(--hud-danger);
+  --_line: var(--hud-danger);
+}
+
+.hud-choice__row:hover .hud-choice__input:enabled + .hud-choice__mark .hud-choice__outline {
+  fill: color-mix(in srgb, var(--hud-accent) 26%, transparent);
+  stroke: var(--hud-accent);
+}
+
+.hud-choice__row:active .hud-choice__input:enabled + .hud-choice__mark .hud-choice__outline {
+  fill: color-mix(in srgb, var(--hud-accent) 46%, transparent);
+}
+
+/* The fill lands first, then the clamps close around it. */
+.hud-checkbox__lock,
+.hud-radio__lock,
+.hud-switch__lock {
+  stroke-width: 2.5;
+  opacity: 0;
+  transition:
+    transform var(--hud-duration) var(--hud-ease),
+    opacity var(--hud-duration-fast) linear;
+}
+
+.hud-checkbox__lock[data-corner="tr"] {
+  transform: translate(7px, -7px);
+}
+
+.hud-checkbox__lock[data-corner="bl"] {
+  transform: translate(-7px, 7px);
+}
+
+.hud-radio__lock {
+  transform: rotate(-100deg);
+  transform-origin: center;
+}
+
+.hud-switch__lock {
+  transform: translate(9px, 5px);
+}
+
+.hud-choice__input:checked
+  + .hud-choice__mark
+  :is(.hud-checkbox__lock, .hud-radio__lock, .hud-switch__lock) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 60ms;
+}
+
+.hud-choice__input:checked + .hud-choice__mark .hud-choice__fill,
+.hud-checkbox .hud-choice__input:indeterminate + .hud-choice__mark .hud-choice__fill {
+  transform: none;
+}
+
+.hud-checkbox__tick,
+.hud-checkbox__dash {
+  stroke: var(--hud-bg);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+
+.hud-checkbox__tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--hud-duration) var(--hud-ease);
+}
+
+.hud-choice__input:checked:not(:indeterminate) + .hud-choice__mark .hud-checkbox__tick {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+.hud-choice__input:indeterminate + .hud-choice__mark .hud-checkbox__dash {
+  opacity: 1;
+}
+
+.hud-switch .hud-choice__control {
+  width: 3.25rem;
+  height: 1.625rem;
+}
+
+.hud-switch .hud-choice__label {
+  padding-top: 0.125rem;
+}
+
+.hud-switch .hud-choice__hint {
+  padding-inline-start: 4rem;
+}
+
+.hud-switch .hud-choice__mark:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.hud-switch__thumb {
+  fill: color-mix(in srgb, var(--hud-accent) 30%, var(--hud-bg));
+  stroke: var(--hud-accent);
+  stroke-width: 1.5;
+  transform: translate(4px, 4px);
+  transition:
+    transform var(--hud-duration-fast) var(--hud-ease),
+    fill var(--hud-duration-fast) linear;
+}
+
+.hud-switch__hatch {
+  stroke-width: 2;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    transform var(--hud-duration) var(--hud-ease),
+    opacity var(--hud-duration-fast) linear;
+}
+
+.hud-choice__input:checked + .hud-choice__mark {
+  & .hud-switch__thumb {
+    fill: var(--hud-accent);
+    transform: translate(28px, 4px);
+  }
+
+  & .hud-switch__grip {
+    stroke: var(--hud-bg);
+  }
+
+  & .hud-switch__hatch {
+    opacity: 0.8;
+    transform: none;
+  }
+}
+
+.hud-radio-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem 1.75rem;
+}
+
+.hud-radio-group__items[data-orientation="horizontal"] {
+  flex-flow: row wrap;
+}
+
+.hud-radio-group > .hud-field__label {
+  margin-bottom: 0.375rem;
+}
+
+/* slider */
+
+.hud-slider__value {
+  margin-inline-start: auto;
+  color: var(--hud-accent);
+  font-family: var(--hud-font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-slider__box {
+  --_thumb: 12px;
+  --_filled: calc(var(--_ratio) * (100% - var(--_thumb)) + var(--_thumb) / 2);
+  position: relative;
+  isolation: isolate;
+  height: 1.75rem;
+  margin-block: 0.25rem;
+}
+
+.hud-slider__box:hover:not(:has(:disabled)) {
+  --_line: var(--hud-accent);
+}
+
+.hud-slider__rail {
+  position: absolute;
+  inset: 0.5rem;
+  background: color-mix(in srgb, var(--hud-accent) 22%, transparent);
+  /* Cut into segments. */
+  mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 8px);
+}
+
+.hud-slider__rail::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--_filled);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--hud-accent) 45%, transparent),
+    var(--hud-accent)
+  );
+}
+
+.hud-slider__box:dir(rtl) .hud-slider__rail::before {
+  scale: -1 1;
+}
+
+.hud-slider__input {
+  position: absolute;
+  inset-block: -0.5rem;
+  inset-inline: 0.5rem;
+  width: calc(100% - 1rem);
+  height: calc(100% + 1rem);
+  margin: 0;
+  outline: none;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &::-webkit-slider-runnable-track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    background: none;
+  }
+
+  /* A browser drops a rule with an unknown pseudo-element, so these two cannot share one. */
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--_thumb);
+    height: 2.375rem;
+    background: var(--hud-text);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 24%,
+      72% 34%,
+      72% 66%,
+      100% 76%,
+      100% 100%,
+      0 100%,
+      0 76%,
+      28% 66%,
+      28% 34%,
+      0 24%
+    );
+  }
+
+  &::-moz-range-thumb {
+    width: var(--_thumb);
+    height: 2.375rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--hud-text);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 24%,
+      72% 34%,
+      72% 66%,
+      100% 76%,
+      100% 100%,
+      0 100%,
+      0 76%,
+      28% 66%,
+      28% 34%,
+      0 24%
+    );
+  }
+
+  &:enabled:active::-webkit-slider-thumb {
+    background: var(--hud-accent);
+  }
+
+  &:enabled:active::-moz-range-thumb {
+    background: var(--hud-accent);
+  }
+}
+
+/* tabs */
+
+.hud-tabs__list {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  /* Room for focus rings and accents, which the scroll container would cut off. */
+  margin: -8px;
+  padding: 8px 8px 0;
+  scrollbar-width: none;
+}
+
+.hud-tabs__tab {
+  --_line: transparent;
+  --_fill: transparent;
+  --_reach: 0;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  min-height: 2.5rem;
+  margin: 0 0 8px;
+  padding: 0.375rem 1.25rem;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--hud-text-dim);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--hud-duration-fast) linear;
+
+  & .hud-plate__edge {
+    transform-origin: left;
+  }
+
+  &:hover:enabled {
+    --_line: var(--hud-line);
+    --_fill: var(--hud-fill);
+    color: var(--hud-text);
+  }
+
+  &[aria-selected="true"]:enabled {
+    --_line: color-mix(in srgb, var(--hud-accent) 62%, transparent);
+    --_fill: color-mix(in srgb, var(--hud-accent) 22%, transparent);
+    --_reach: 1;
+    color: var(--hud-text);
+  }
+
+  &:active:enabled {
+    --_fill: color-mix(in srgb, var(--hud-accent) 46%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.hud-tabs__panel {
+  position: relative;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--_line);
+}
+
+.hud-tabs__panel::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 0;
+  width: 5rem;
+  height: 5px;
+  background: repeating-linear-gradient(115deg, var(--hud-line) 0 3px, transparent 3px 7px);
+}
+
+.hud-tabs__panel:focus-visible {
+  outline: 2px solid var(--hud-text);
+  outline-offset: 5px;
+}
+
+/* dialog */
+
+/* How far the dialog is closed from each side. Registered, so that each can have its own timing. */
+@property --_shut-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_shut-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/*
+ * It opens as a line from the centre that then spreads, and closes the same way back, but faster.
+ * These are transitions, not keyframes, so reopening it halfway turns the move around.
+ */
+.hud-dialog {
+  --_line: var(--hud-accent);
+  --_fill: color-mix(in srgb, var(--hud-accent) 14%, var(--hud-bg));
+  --_exit: calc(var(--hud-duration-fast) * 1.6);
+  --_shut-x: 50%;
+  --_shut-y: calc(50% - 2px);
+  position: fixed;
+  /* Browsers only centre an open modal. This keeps it in place and on top while it leaves. */
+  inset: 0;
+  z-index: 1000;
+  isolation: isolate;
+  flex-direction: column;
+  width: min(32rem, 100vw - 2.5rem);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100dvh - 2.5rem);
+  margin: auto;
+  padding: 1.75rem;
+  overflow: visible;
+  border: 0;
+  outline: none;
+  background: none;
+  clip-path: inset(var(--_shut-y) var(--_shut-x));
+  pointer-events: none;
+  transition:
+    --_shut-y calc(var(--_exit) * 0.65) cubic-bezier(0.5, 0, 0.8, 0.6),
+    --_shut-x calc(var(--_exit) * 0.4) ease-in calc(var(--_exit) * 0.6),
+    display var(--_exit) allow-discrete,
+    overlay var(--_exit) allow-discrete;
+}
+
+.hud-dialog[open] {
+  /* Beyond the box, to leave room for accents and focus rings. */
+  --_shut-x: -12px;
+  --_shut-y: -12px;
+  display: flex;
+  pointer-events: auto;
+  transition:
+    --_shut-x calc(var(--hud-duration) * 0.4) var(--hud-ease),
+    --_shut-y calc(var(--hud-duration) * 0.7) var(--hud-ease) calc(var(--hud-duration) * 0.3);
+}
+
+.hud-dialog > :not(.hud-plate) {
+  opacity: 0;
+  transition: opacity calc(var(--_exit) * 0.5) linear;
+}
+
+.hud-dialog[open] > :not(.hud-plate) {
+  opacity: 1;
+  transition: opacity calc(var(--hud-duration) * 0.6) linear calc(var(--hud-duration) * 0.4);
+}
+
+.hud-dialog::backdrop {
+  background: color-mix(in srgb, var(--hud-bg, #060f14) 78%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--_exit) linear,
+    display var(--_exit) allow-discrete,
+    overlay var(--_exit) allow-discrete;
+}
+
+.hud-dialog[open]::backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@starting-style {
+  .hud-dialog[open] {
+    --_shut-x: 50%;
+    --_shut-y: calc(50% - 2px);
+  }
+
+  .hud-dialog[open] > :not(.hud-plate),
+  .hud-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+html:has(.hud-dialog:modal) {
+  overflow: hidden;
+}
+
+.hud-dialog > .hud-plate > :is(.hud-plate__edge, .hud-plate__corner) {
+  filter: drop-shadow(0 0 var(--hud-glow) color-mix(in srgb, var(--hud-accent) 60%, transparent));
+}
+
+.hud-dialog__header {
+  flex: none;
+  padding-inline-end: 2.5rem;
+}
+
+.hud-dialog__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.hud-dialog__hatch {
+  display: block;
+  width: 6rem;
+  height: 6px;
+  margin-top: 0.75rem;
+  background: repeating-linear-gradient(115deg, var(--hud-accent) 0 3px, transparent 3px 7px);
+}
+
+.hud-dialog__body {
+  min-height: 0;
+  overflow-y: auto;
+  /* Keeps focus rings of controls at the edge inside the scroll area. */
+  margin: 0.75rem -8px 0;
+  padding: 0.5rem 8px;
+  color-scheme: dark;
+}
+
+.hud-dialog__description {
+  margin: 0 0 1rem;
+}
+
+.hud-dialog__description:last-child {
+  margin-bottom: 0;
+}
+
+.hud-dialog__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-inline-end: 0.5rem;
+}
+
+.hud-dialog__close {
+  position: absolute;
+  top: 1.125rem;
+  inset-inline-end: 1.125rem;
+}
+
+/* tooltip */
+
+.hud-tooltip {
+  display: inline-flex;
+}
+
+.hud-tooltip__bubble {
+  --_line: var(--hud-accent);
+  --_fill: color-mix(in srgb, var(--hud-accent) 16%, var(--hud-bg));
+  position: fixed;
+  inset: auto;
+  isolation: isolate;
+  width: max-content;
+  max-width: min(18rem, 100vw - 1rem);
+  margin: 0;
+  padding: 0.4375rem 0.875rem;
+  overflow: visible;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  opacity: 0;
+  clip-path: inset(-6px -2px);
+  pointer-events: none;
+  transition:
+    opacity var(--hud-duration-fast) linear,
+    clip-path var(--hud-duration-fast) var(--hud-ease),
+    display var(--hud-duration-fast) allow-discrete,
+    overlay var(--hud-duration-fast) allow-discrete;
+}
+
+/* Draws open from its centre and fades out where it is. */
+.hud-tooltip__bubble:popover-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@starting-style {
+  .hud-tooltip__bubble:popover-open {
+    clip-path: inset(-6px 50%);
+  }
+}
+
+/* badge */
+
+.hud-badge {
+  --_fill: color-mix(in srgb, var(--hud-accent) 14%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  padding: 0.1875rem 0.625rem;
+  color: var(--hud-accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hud-badge[data-variant="solid"] {
+  --_fill: var(--hud-accent);
+  --_line: var(--hud-accent);
+  color: var(--hud-bg);
+}
+
+/* alert */
+
+.hud-alert {
+  --_fill: color-mix(in srgb, var(--hud-accent) 10%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem 0.875rem 1.25rem;
+  animation: hud-alert-open var(--hud-duration) var(--hud-ease);
+}
+
+@keyframes hud-alert-open {
+  from {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+
+  to {
+    clip-path: inset(-8px);
+  }
+}
+
+.hud-alert__icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: 1.75;
+}
+
+.hud-alert__content {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.0625rem;
+}
+
+.hud-alert__title {
+  color: var(--hud-accent);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.hud-alert__text {
+  color: var(--hud-text);
+  font-size: 0.875rem;
+}
+
+.hud-alert > .hud-button {
+  margin-block: -0.25rem;
+}
+
+/* preferences */
+
+@media (pointer: coarse) {
+  .hud-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .hud-tabs__tab {
+    min-height: 2.75rem;
+  }
+
+  .hud-choice__row {
+    padding-block: 0.625rem;
+  }
+}
+
+/* Stated here too, because an app that sets its own durations overrides the reset in the tokens. */
+@media (prefers-reduced-motion: reduce) {
+  .hud-plate *,
+  .hud-choice__mark *,
+  .hud-button__content,
+  .hud-tabs__tab,
+  .hud-dialog,
+  .hud-dialog::backdrop,
+  .hud-dialog > *,
+  .hud-tooltip__bubble,
+  .hud-alert {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* SVG paint is not forced by the browser, so the tokens themselves become system colours. */
+@media (forced-colors: active) {
+  .hud-button,
+  .hud-field,
+  .hud-field[data-invalid],
+  .hud-field__box:has(:user-invalid),
+  .hud-choice,
+  .hud-choice__input:user-invalid + .hud-choice__mark,
+  .hud-tabs,
+  .hud-dialog,
+  .hud-tooltip__bubble,
+  .hud-badge,
+  .hud-alert {
+    --hud-accent: CanvasText;
+    --hud-text: CanvasText;
+    --hud-bg: Canvas;
+    --hud-danger: CanvasText;
+    --_line: CanvasText;
+  }
+
+  .hud-button[data-variant="solid"],
+  .hud-badge[data-variant="solid"],
+  .hud-slider__rail,
+  .hud-slider__input,
+  .hud-field__label::before {
+    forced-color-adjust: none;
+  }
+
+  .hud-plate__focus,
+  .hud-choice__focus {
+    stroke: Highlight;
+  }
+
+  .hud-tabs__tab[aria-selected="true"]:enabled {
+    --_line: Highlight;
+    --hud-accent: Highlight;
+  }
+
+  .hud-button:disabled,
+  .hud-tabs__tab:disabled,
+  .hud-choice:has(:disabled),
+  .hud-choice__row:has(:disabled),
+  .hud-field:has(> div > .hud-field__input:disabled),
+  .hud-field:has(> div > .hud-slider__input:disabled) {
+    --hud-accent: GrayText;
+    --hud-text: GrayText;
+    --_line: GrayText;
+    opacity: 1;
+  }
+}
